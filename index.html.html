@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>성분췍! 건강체크</title>
+</head>
+<body>
+  <h1>성분췍! - 맞춤 성분 섭취 확인</h1>
+
+  <!-- 질병 선택 -->
+  <label for="disease">질병을 선택하세요:</label>
+  <select id="disease">
+    <option value="">-- 선택 --</option>
+    <option value="diabetes">당뇨병</option>
+    <option value="hypertension">고혈압</option>
+    <option value="none">없음</option>
+  </select>
+
+  <br><br>
+
+  <!-- 성분 입력 -->
+  <label>오늘 먹은 당(g): </label>
+  <input type="number" id="sugar" placeholder="예: 15"><br><br>
+
+  <label>오늘 먹은 탄수화물(g): </label>
+  <input type="number" id="carbs" placeholder="예: 200"><br><br>
+
+  <label>오늘 먹은 나트륨(mg): </label>
+  <input type="number" id="sodium" placeholder="예: 1800"><br><br>
+
+  <!-- 확인 버튼 -->
+  <button onclick="checkIntake()">섭취량 확인</button>
+
+  <div id="feedback" style="margin-top:20px; font-weight:bold;"></div>
+
+  <script>
+    function checkIntake() {
+      const disease = document.getElementById('disease').value;
+      const sugar = parseFloat(document.getElementById('sugar').value);
+      const carbs = parseFloat(document.getElementById('carbs').value);
+      const sodium = parseFloat(document.getElementById('sodium').value);
+      const feedback = document.getElementById('feedback');
+
+      if (!disease) {
+        feedback.textContent = "질병을 선택해주세요.";
+        return;
+      }
+
+      if (isNaN(sugar) || isNaN(carbs) || isNaN(sodium)) {
+        feedback.textContent = "모든 성분 섭취량을 입력해주세요.";
+        return;
+      }
+
+      let msg = "";
+
+      if (disease === "diabetes") {
+        if (sugar > 25) msg += "⚠️ 당뇨 환자는 당 섭취량을 초과했습니다. ";
+        if (carbs > 300) msg += "⚠️ 탄수화물 섭취가 다소 많습니다. ";
+      }
+
+      if (disease === "hypertension") {
+        if (sodium > 2000) msg += "⚠️ 고혈압 환자는 나트륨 섭취가 너무 많습니다. ";
+      }
+
+      if (disease === "none") {
+        msg = "질병이 없으므로 일반 섭취 권장 기준으로 괜찮을 수 있습니다.";
+      }
+
+      if (msg === "") msg = "🎉 섭취량이 기준 이내입니다. 잘하고 있어요!";
+      feedback.textContent = msg;
+    }
+  </script>
+</body>
+</html>
+<!-- 제품 검색 -->
+<label for="product">제품명 검색: </label>
+<input type="text" id="product" placeholder="예: 마이쭈">
+<button onclick="checkProduct()">제품 확인</button>
+
+<div id="productResult" style="margin-top:20px; font-weight:bold;"></div>
+
+<script>
+  let healthState = {
+    disease: '',
+    sugar: 0,
+    carbs: 0,
+    sodium: 0
+  };
+
+  const products = {
+    "마이쭈": { sugar: 12, carbs: 25, sodium: 50 },
+    "포카칩": { sugar: 2, carbs: 30, sodium: 300 },
+    "제로콜라": { sugar: 0, carbs: 1, sodium: 5 }
+  };
+
+  function checkIntake() {
+    healthState.disease = document.getElementById('disease').value;
+    healthState.sugar = parseFloat(document.getElementById('sugar').value) || 0;
+    healthState.carbs = parseFloat(document.getElementById('carbs').value) || 0;
+    healthState.sodium = parseFloat(document.getElementById('sodium').value) || 0;
+    document.getElementById('feedback').textContent = "섭취 정보가 저장되었습니다. 제품을 검색하세요.";
+  }
+
+  function checkProduct() {
+    const productName = document.getElementById('product').value.trim();
+    const product = products[productName];
+
+    if (!product) {
+      document.getElementById('productResult').textContent = "해당 제품 정보를 찾을 수 없습니다.";
+      return;
+    }
+
+    const totalSugar = healthState.sugar + product.sugar;
+    const totalCarbs = healthState.carbs + product.carbs;
+    const totalSodium = healthState.sodium + product.sodium;
+
+    let msg = `[${productName}] 섭취 시 누적 섭취량 분석:\n`;
+
+    if (healthState.disease === "diabetes") {
+      msg += totalSugar > 25 ? "⚠️ 당 초과 (25g 초과)\n" : "✅ 당 적정 수준\n";
+      msg += totalCarbs > 300 ? "⚠️ 탄수화물 초과 (300g 초과)\n" : "✅ 탄수화물 적정 수준\n";
+    }
+
+    if (healthState.disease === "hypertension") {
+      msg += totalSodium > 2000 ? "⚠️ 나트륨 초과 (2000mg 초과)\n" : "✅ 나트륨 적정 수준\n";
+    }
+
+    if (healthState.disease === "none") {
+      msg += "일반 기준으로는 큰 문제 없어 보입니다.";
+    }
+
+    document.getElementById('productResult').textContent = msg;
+  }
+</script>
